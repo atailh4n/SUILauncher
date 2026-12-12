@@ -1,0 +1,42 @@
+<resources>
+    <string name="app_name">SUI Launcher</string>
+    <string name="brand">SUI Launcher</string>
+    <string name="drawer_title">Apps</string>
+    <plurals name="drawer_count">
+        <item quantity="one">%1$d entry</item>
+        <item quantity="other">%1$d entries</item>
+    </plurals>
+    <string name="drawer_jump">Jump</string>
+    <string name="home_apps">Apps &gt;&gt;</string>
+    <string name="settings_title">Config</string>
+    <string name="settings_accent">Accent</string>
+    <string name="settings_red">Signal red</string>
+    <string name="settings_orange">Orange</string>
+    <string name="settings_wallpaper">Wallpaper</string>
+    <string name="settings_wallpaper_system">System</string>
+    <string name="settings_wallpaper_paper">Paper</string>
+    <string name="search_hint">Search</string>
+    <string name="search_empty">Type to filter</string>
+    <string name="pin_hint">Hold an app in Apps to pin it</string>
+    <string name="folder_default_name">Folder %1$d</string>
+    <string name="folders_title">Folders</string>
+    <plurals name="folder_count">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+    <string name="folder_pick_title">Move to folder</string>
+    <string name="action_pin">Pin to home</string>
+    <string name="action_unpin">Unpin</string>
+    <string name="action_folder">Folder</string>
+    <string name="action_pick_folder">Folder</string>
+    <string name="action_app_info">App info</string>
+    <string name="action_uninstall">Uninstall</string>
+    <string name="action_remove_folder">Remove from folder</string>
+    <string name="action_delete_folder">Delete folder</string>
+    <string name="action_new_folder">New folder</string>
+    <string name="action_rename_folder">Rename</string>
+    <string name="rename_hint">Enter to save · Back to cancel</string>
+    <string name="settings_about">About</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_tagline">Paper, ink, nothing else.</string>
+</resources>

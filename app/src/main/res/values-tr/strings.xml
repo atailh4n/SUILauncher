@@ -1,0 +1,42 @@
+<resources>
+    <string name="app_name">SUI Launcher</string>
+    <string name="brand">SUI Launcher</string>
+    <string name="drawer_title">Uygulamalar</string>
+    <plurals name="drawer_count">
+        <item quantity="one">%1$d kayıt</item>
+        <item quantity="other">%1$d kayıt</item>
+    </plurals>
+    <string name="drawer_jump">Git</string>
+    <string name="home_apps">Uygulamalar &gt;&gt;</string>
+    <string name="settings_title">Ayar</string>
+    <string name="settings_accent">Vurgu</string>
+    <string name="settings_red">Sinyal kırmızı</string>
+    <string name="settings_orange">Turuncu</string>
+    <string name="settings_wallpaper">Duvar kağıdı</string>
+    <string name="settings_wallpaper_system">Sistem</string>
+    <string name="settings_wallpaper_paper">Kâğıt</string>
+    <string name="search_hint">Ara</string>
+    <string name="search_empty">Yaz ve filtrele</string>
+    <string name="pin_hint">Sabitlemek için Uygulamalar\'da basılı tut</string>
+    <string name="folder_default_name">Klasör %1$d</string>
+    <string name="folders_title">Klasörler</string>
+    <plurals name="folder_count">
+        <item quantity="one">%1$d uygulama</item>
+        <item quantity="other">%1$d uygulama</item>
+    </plurals>
+    <string name="folder_pick_title">Klasöre taşı</string>
+    <string name="action_pin">Ana ekrana sabitle</string>
+    <string name="action_unpin">Sabitlemeyi kaldır</string>
+    <string name="action_folder">Klasör</string>
+    <string name="action_pick_folder">Klasör</string>
+    <string name="action_app_info">Uygulama bilgisi</string>
+    <string name="action_uninstall">Kaldır</string>
+    <string name="action_remove_folder">Klasörden çıkar</string>
+    <string name="action_delete_folder">Klasörü sil</string>
+    <string name="action_new_folder">Yeni klasör</string>
+    <string name="action_rename_folder">Yeniden adlandır</string>
+    <string name="rename_hint">Kaydet: Enter · İptal: Geri</string>
+    <string name="settings_about">Hakkında</string>
+    <string name="about_version">Sürüm %1$s</string>
+    <string name="about_tagline">Kâğıt, mürekkep, başka bir şey yok.</string>
+</resources>

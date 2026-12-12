@@ -1,0 +1,233 @@
+package com.ataik.suilauncher
+
+import android.graphics.Canvas
+import android.graphics.drawable.Drawable
+import android.view.MotionEvent
+import kotlin.math.abs
+
+/** Wallpaper toggle, accent selector, about block and the swipe-back gesture. */
+class SettingsPane(
+    private val support: PaneSupport,
+    drawable: Drawable?,
+) {
+    private val theme = support.theme
+    private val metrics = support.metrics
+    private val host = support.host
+    private val strings = support.strings
+    private val aboutIcon: Drawable? = drawable
+
+    /** 0..1 progress: 1 fully shown, 0 back on home. */
+    var slide = 1f
+        private set
+
+    private var dragging = false
+    private var downX = 0f
+    private var downY = 0f
+
+    fun syncSlide(value: Float) {
+        slide = value
+    }
+
+    fun draw(canvas: Canvas) {
+        theme.drawPaper(canvas, metrics.width, metrics.height)
+        val dp = theme::dp
+
+        val barTop = metrics.topInset + dp(24f)
+        val barBottom = barTop + dp(6f)
+        theme.tint(theme.accentPaint, theme.accent)
+        canvas.drawRect(metrics.margin, barTop, metrics.margin + dp(26f), barBottom, theme.accentPaint)
+        theme.tint(theme.headerPaint, theme.ink)
+        val titleBaseline = barBottom + dp(10f) - theme.headerFm.ascent
+        metrics.drawText(canvas, strings.settingsTitle, metrics.margin, titleBaseline, theme.headerPaint, metrics.width - metrics.margin * 2f)
+
+        drawWallpaperRow(canvas)
+
+        theme.tint(theme.monoPaint, theme.ink60)
+        metrics.drawText(canvas, strings.settingsAccent, metrics.margin, metrics.settingsAccentBaseline, theme.monoPaint, metrics.width - metrics.margin * 2f)
+
+        val selectedAccent = Prefs.accent(support.context)
+        drawAccentRow(
+            canvas,
+            metrics.settingsRedTop,
+            support.context.getColor(R.color.accent),
+            strings.settingsRed,
+            active = selectedAccent == 0,
+        )
+        drawAccentRow(
+            canvas,
+            metrics.settingsOrangeTop,
+            theme.accentAlt,
+            strings.settingsOrange,
+            active = selectedAccent == 1,
+        )
+
+        drawAbout(canvas)
+    }
+
+    private fun drawWallpaperRow(canvas: Canvas) {
+        val dp = theme::dp
+        val margin = metrics.margin
+        val width = metrics.width
+        val center = metrics.settingsWallpaperTop + dp(32f)
+        theme.tint(theme.brandPaint, theme.ink)
+        metrics.drawText(canvas, strings.settingsWallpaper, margin, center - (theme.brandFm.ascent + theme.brandFm.descent) / 2f, theme.brandPaint, width - margin * 2f)
+        val stateX = margin + theme.brandPaint.measureText(strings.settingsWallpaper) + dp(18f)
+        theme.tint(theme.monoPaint, if (theme.wallpaperOn) theme.ink else theme.ink60)
+        metrics.drawText(
+            canvas,
+            if (theme.wallpaperOn) strings.wallpaperSystem else strings.wallpaperPaper,
+            stateX,
+            center - (theme.monoFm.ascent + theme.monoFm.descent) / 2f,
+            theme.monoPaint,
+            width - margin - stateX - dp(16f),
+        )
+
+        val marker = dp(12f)
+        val markerLeft = width - margin - marker
+        if (theme.wallpaperOn) {
+            theme.tint(theme.accentPaint, theme.accent)
+            canvas.drawRect(markerLeft, center - marker / 2f, markerLeft + marker, center + marker / 2f, theme.accentPaint)
+        } else {
+            theme.tint(theme.hairlinePaint, theme.ink12)
+            canvas.drawRect(markerLeft, center - marker / 2f, markerLeft + marker, center + marker / 2f, theme.hairlinePaint)
+        }
+
+        theme.tint(theme.hairlinePaint, theme.ink12)
+        canvas.drawRect(margin, metrics.settingsWallpaperTop + dp(64f), width - margin, metrics.settingsWallpaperTop + dp(64f) + 1f, theme.hairlinePaint)
+    }
+
+    private fun drawAccentRow(canvas: Canvas, top: Float, color: Int, label: String, active: Boolean) {
+        val dp = theme::dp
+        val margin = metrics.margin
+        val width = metrics.width
+        val center = top + dp(28f)
+        theme.tint(theme.accentPaint, color)
+        canvas.drawRect(margin, center - dp(6.5f), margin + dp(13f), center + dp(6.5f), theme.accentPaint)
+        theme.tint(theme.labelPaint, if (active) theme.ink else theme.ink60)
+        val baseline = center - (theme.labelFm.ascent + theme.labelFm.descent) / 2f
+        val textX = margin + dp(23f)
+        metrics.drawText(canvas, label, textX, baseline, theme.labelPaint, width - margin - textX)
+        if (active) {
+            theme.tint(theme.accentPaint, theme.accent)
+            canvas.drawRect(
+                textX,
+                baseline + theme.labelFm.descent + dp(4f),
+                textX + theme.labelPaint.measureText(label),
+                baseline + theme.labelFm.descent + dp(6f),
+                theme.accentPaint,
+            )
+        }
+        theme.tint(theme.hairlinePaint, theme.ink12)
+        canvas.drawRect(margin, top + dp(56f), width - margin, top + dp(56f) + 1f, theme.hairlinePaint)
+    }
+
+    private fun drawAbout(canvas: Canvas) {
+        val dp = theme::dp
+        val margin = metrics.margin
+        theme.tint(theme.monoPaint, theme.ink60)
+        val labelBaseline = metrics.settingsAboutTop - theme.monoFm.ascent
+        metrics.drawText(canvas, strings.aboutTitle, margin, labelBaseline, theme.monoPaint, metrics.width - margin * 2f)
+
+        val top = labelBaseline + theme.monoFm.descent + dp(18f)
+        val iconSize = dp(56f)
+        aboutIcon?.let { icon ->
+            icon.setBounds(
+                margin.toInt(),
+                top.toInt(),
+                (margin + iconSize).toInt(),
+                (top + iconSize).toInt(),
+            )
+            icon.draw(canvas)
+        }
+        val textX = margin + iconSize + dp(18f)
+        val centerY = top + iconSize / 2f
+        val nameCenter = centerY - dp(15f)
+        val versionCenter = centerY + dp(7f)
+        val taglineCenter = centerY + dp(26f)
+
+        theme.tint(theme.aboutNamePaint, theme.ink)
+        metrics.drawText(
+            canvas,
+            strings.appName,
+            textX,
+            nameCenter - (theme.aboutNameFm.ascent + theme.aboutNameFm.descent) / 2f,
+            theme.aboutNamePaint,
+            metrics.width - margin - textX,
+        )
+        theme.tint(theme.monoPaint, theme.ink60)
+        metrics.drawText(
+            canvas,
+            strings.version(BuildConfig.VERSION_NAME),
+            textX,
+            versionCenter - (theme.monoFm.ascent + theme.monoFm.descent) / 2f,
+            theme.monoPaint,
+            metrics.width - margin - textX,
+        )
+        theme.tint(theme.monoSmallPaint, theme.ink60)
+        metrics.drawText(
+            canvas,
+            strings.aboutTagline,
+            textX,
+            taglineCenter - (theme.monoSmallFm.ascent + theme.monoSmallFm.descent) / 2f,
+            theme.monoSmallPaint,
+            metrics.width - margin - textX,
+        )
+    }
+
+    fun onTouch(event: MotionEvent): Boolean {
+        val width = metrics.width
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                downX = event.x
+                downY = event.y
+                dragging = false
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (!dragging) {
+                    val dx = event.x - downX
+                    val dy = event.y - downY
+                    if (abs(dx) > support.touchSlop && abs(dx) > abs(dy) * 1.2f && dx < 0f) {
+                        dragging = true
+                    }
+                }
+                if (dragging) {
+                    slide = (1f + (event.x - downX) / width).coerceIn(0f, 1f)
+                    host.dragSettings(slide)
+                    host.invalidate()
+                }
+            }
+            MotionEvent.ACTION_UP -> {
+                if (dragging) {
+                    dragging = false
+                    if (slide < 0.7f) host.closeToHome() else host.openSettings()
+                    return true
+                }
+                when {
+                    metrics.headerHit.contains(event.x, event.y) -> host.closeToHome()
+                    metrics.settingsWallpaperHit.contains(event.x, event.y) -> {
+                        val enabled = !theme.wallpaperOn
+                        Prefs.setWallpaper(support.context, enabled)
+                        host.setWallpaperMode(enabled)
+                    }
+                    metrics.settingsRedHit.contains(event.x, event.y) &&
+                        Prefs.accent(support.context) != 0 -> {
+                        Prefs.setAccent(support.context, 0)
+                        host.setAccentMode(0)
+                    }
+                    metrics.settingsOrangeHit.contains(event.x, event.y) &&
+                        Prefs.accent(support.context) != 1 -> {
+                        Prefs.setAccent(support.context, 1)
+                        host.setAccentMode(1)
+                    }
+                }
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                if (dragging) {
+                    dragging = false
+                    host.openSettings()
+                }
+            }
+        }
+        return true
+    }
+}
