@@ -44,7 +44,7 @@ A minimal Android launcher written in pure Kotlin. Paper, ink, nothing else.
 
 ## Lightweight by design
 
-- **Pure Android framework APIs** - no AndroidX (only at ads flavor, AdMob SDK requires), no Jetpack Compose, no RecyclerView. The core launcher has no third-party runtime dependencies; only the optional `ads` flavor adds the AdMob SDK.
+- **Pure Android framework APIs** - no AndroidX, no Jetpack Compose, no RecyclerView. The core launcher has no third-party runtime dependencies; only the optional `ads` flavor adds the AdMob SDK.
 - **One custom `View`**: `LauncherView` draws every screen (home, drawer, folders, search, jump grid, settings, action sheets) onto a single `Canvas`.
 - **Zero-allocation draw path**: `Paint`, `RectF`, `Matrix` and `FontMetrics` objects are created once and reused every frame.
 - Interior panes are plain Kotlin classes that own only their local scroll/drag state.
@@ -94,10 +94,6 @@ adb shell monkey -p com.ataik.suilauncher.noads 1 && # Launch
 adb shell cmd package set-home-activity com.ataik.suilauncher.noads/.MainActivity # Make default launcher
 ```
 
-Two product flavors exist: `ads` and `noads`. AdMob IDs are read from
-`local.properties` (`admob.appId`, `admob.bannerUnitId`) and never committed;
-missing values fall back to Google's test IDs.
-
 ## Architecture
 
 The launcher is a single custom `View` plus small, single-purpose collaborators.
@@ -142,9 +138,7 @@ That keeps the draw path predictable and makes every screen easy to find.
 
 ## Get the app
 
-- The **noads** flavor is completely free if you build it from source.
-- Prefer not to build it yourself? The **ads** version is free to use and comes with minimal advertising: just one banner ad every 6 hours, which automatically disappears after 5 seconds.
-- Want an ad-free experience without building from source? You can purchase the **noads** version with a one-time payment.
+- This is free software. Make it fit your needs, share it, support it and pay it forward (contribute the repo).
 
 ## Copyright
 
