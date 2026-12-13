@@ -49,19 +49,19 @@ A minimal Android launcher written in pure Kotlin. Paper, ink, nothing else.
 - **Zero-allocation draw path**: `Paint`, `RectF`, `Matrix` and `FontMetrics` objects are created once and reused every frame.
 - Interior panes are plain Kotlin classes that own only their local scroll/drag state.
 
-### Measured memory (Samsung Galaxy A70, Android 11, release build)
+### Measured memory (Samsung Galaxy A70, Android 11, release build, stock ROM, long run after system restart)
 
-| Component                  | PSS                                          |
-|----------------------------|----------------------------------------------|
-| Java heap                  | ~2.9 MB                                      |
-| Native heap                | ~14.9 MB                                     |
-| Code (shared framework)    | ~2.7 MB                                      |
-| Graphics (GPU/EGL buffers) | ~37 MB (28 MB~ is just buffer of the screen) |
-| **Total process PSS**      | **~63 MB**                                   |
+| Component                  | PSS                                            |
+|----------------------------|------------------------------------------------|
+| Java heap                  | ~3.1 MB                                        |
+| Native heap                | ~8.4 MB                                        |
+| Code (shared framework)    | ~2.7 MB                                        |
+| Graphics (GPU/EGL buffers) | ~32.4 MB (~28 MB is just buffer of the screen) |
+| **Total process PSS**      | **~61.4 MB**                                   |
 
-The launcher's own heap is only ~18 MB; the rest is GPU surface buffers and shared
-framework pages. The whole UI consists of **7 `View` instances** - there is no view
-hierarchy to inflate, measure or lay out.
+The launcher's Java and native heap footprint is approximately **11.5 MB**.
+Most of the remaining PSS comes from graphics allocations and
+system/framework memory attributed to the process.
 
 ## Features
 
