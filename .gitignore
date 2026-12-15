@@ -4,6 +4,8 @@
 .idea
 .kotlin
 app/build
+app/release
+app/debug
 .DS_Store
 /build
 /captures
