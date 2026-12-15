@@ -16,7 +16,7 @@ A minimal Android launcher written in pure Kotlin. Paper, ink, nothing else.
 ## Screenshots
 
 <p align="center">
-  <img src="docs/demo.gif" width="300" alt="SUI Launcher in action: home, drawer, folder, jump grid, search and settings">
+  <img src="docs/demo.gif" width="240" alt="SUI Launcher in action: home, drawer, folder, jump grid, search and settings">
 </p>
 
 <p align="center">

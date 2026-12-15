@@ -63,10 +63,18 @@ class LauncherMetrics(private val theme: UiTheme) {
     // Settings.
     var settingsAccentBaseline = 0f
     var settingsWallpaperTop = 0f
+    var settingsThemeTop = 0f
+    var settingsRenderTop = 0f
     var settingsRedTop = 0f
     var settingsOrangeTop = 0f
     var settingsAboutTop = 0f
     val settingsWallpaperHit = RectF()
+    val settingsThemeSystemHit = RectF()
+    val settingsThemeDarkHit = RectF()
+    val settingsThemeLightHit = RectF()
+    val settingsRenderAutoHit = RectF()
+    val settingsRenderHardwareHit = RectF()
+    val settingsRenderSoftwareHit = RectF()
     val settingsRedHit = RectF()
     val settingsOrangeHit = RectF()
 
@@ -176,8 +184,21 @@ class LauncherMetrics(private val theme: UiTheme) {
             settingsWallpaperTop + theme.dp(64f),
         )
 
+        settingsThemeTop = settingsWallpaperTop + theme.dp(64f) + theme.dp(16f)
+        val themeButtonsTop = settingsThemeTop + theme.dp(24f)
+        val buttonWidth = (width - margin * 2f - theme.dp(16f)) / 3f
+        settingsThemeSystemHit.set(margin, themeButtonsTop, margin + buttonWidth, themeButtonsTop + theme.dp(40f))
+        settingsThemeDarkHit.set(margin + buttonWidth + theme.dp(8f), themeButtonsTop, margin + buttonWidth * 2f + theme.dp(8f), themeButtonsTop + theme.dp(40f))
+        settingsThemeLightHit.set(margin + buttonWidth * 2f + theme.dp(16f), themeButtonsTop, width - margin, themeButtonsTop + theme.dp(40f))
+
+        settingsRenderTop = themeButtonsTop + theme.dp(40f) + theme.dp(20f)
+        val renderButtonsTop = settingsRenderTop + theme.dp(24f)
+        settingsRenderAutoHit.set(margin, renderButtonsTop, margin + buttonWidth, renderButtonsTop + theme.dp(40f))
+        settingsRenderHardwareHit.set(margin + buttonWidth + theme.dp(8f), renderButtonsTop, margin + buttonWidth * 2f + theme.dp(8f), renderButtonsTop + theme.dp(40f))
+        settingsRenderSoftwareHit.set(margin + buttonWidth * 2f + theme.dp(16f), renderButtonsTop, width - margin, renderButtonsTop + theme.dp(40f))
+
         settingsAccentBaseline =
-            settingsWallpaperTop + theme.dp(64f) + theme.dp(30f) - theme.monoFm.ascent
+            renderButtonsTop + theme.dp(40f) + theme.dp(24f) - theme.monoFm.ascent
         settingsRedTop = settingsAccentBaseline + theme.monoFm.descent + theme.dp(10f)
         settingsOrangeTop = settingsRedTop + theme.dp(56f)
         settingsRedHit.set(

@@ -146,6 +146,7 @@ class HomePane(
         }
     }
 
+    @Suppress("SameReturnValue")
     fun onTouch(event: MotionEvent): Boolean {
         val width = metrics.width
         when (event.actionMasked) {

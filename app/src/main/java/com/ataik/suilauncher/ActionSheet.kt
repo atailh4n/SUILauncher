@@ -35,6 +35,7 @@ private class SheetAction(
  * The bottom contextual menu for an app, a folder, or the move-to-folder
  * picker. Owns its scrim, tilt-in animation and all hit-testing.
  */
+@Suppress("SameParameterValue", "SameParameterValue")
 class ActionSheet(
     private val support: PaneSupport,
     private val sheetIconSize: Int,
@@ -195,6 +196,7 @@ class ActionSheet(
         animateTo(1f)
     }
 
+    @Suppress("SameParameterValue")
     private fun animateTo(target: Float) {
         animating = true
         animator?.cancel()
@@ -451,6 +453,7 @@ class ActionSheet(
         }
     }
 
+    @Suppress("SameReturnValue")
     fun onTouch(event: MotionEvent): Boolean {
         val offset = (1f - slide) * panelHeight
         when (event.actionMasked) {

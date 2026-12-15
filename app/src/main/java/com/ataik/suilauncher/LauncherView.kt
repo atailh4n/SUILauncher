@@ -445,6 +445,16 @@ class LauncherView(
         invalidate()
     }
 
+    override fun setThemeMode(mode: Int) {
+        (context as? MainActivity)?.setThemeMode(mode)
+        invalidate()
+    }
+
+    override fun setRenderMode(mode: Int) {
+        (context as? MainActivity)?.setRenderMode(mode)
+        invalidate()
+    }
+
     // ---- Animators ----------------------------------------------------------
 
     private fun animateSlide(target: Float, endMode: Mode) {
@@ -602,6 +612,7 @@ class LauncherView(
      * Windmill-free two-phase flip: the outgoing pane rotates away around the
      * shared hinge, then the incoming pane rotates in around the same hinge.
      */
+    @Suppress("SameParameterValue")
     private fun drawFlip(canvas: Canvas, from: Mode, to: Mode, progress: Float) {
         if (progress <= 0.001f) {
             drawPane(canvas, from)

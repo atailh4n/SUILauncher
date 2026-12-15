@@ -68,7 +68,7 @@ internal class SearchInputController(
         setPadding(0, 0, 0, 0)
         includeFontPadding = false
         setTextColor(Color.TRANSPARENT)
-        setHighlightColor(Color.TRANSPARENT)
+        highlightColor = Color.TRANSPARENT
         setHintTextColor(Color.TRANSPARENT)
         isCursorVisible = false
         setTextIsSelectable(false)

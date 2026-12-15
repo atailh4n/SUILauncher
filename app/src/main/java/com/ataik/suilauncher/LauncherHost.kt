@@ -38,6 +38,8 @@ interface LauncherHost {
     fun closeToHome()
     fun setWallpaperMode(enabled: Boolean)
     fun setAccentMode(mode: Int)
+    fun setThemeMode(mode: Int)
+    fun setRenderMode(mode: Int)
     fun settleDrawer(velocityX: Float = 0f)
     fun settleSettings(velocityX: Float = 0f)
 }

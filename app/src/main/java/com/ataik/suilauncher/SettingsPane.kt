@@ -1,11 +1,12 @@
 package com.ataik.suilauncher
 
 import android.graphics.Canvas
+import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.view.MotionEvent
 import kotlin.math.abs
 
-/** Wallpaper toggle, accent selector, about block and the swipe-back gesture. */
+/** Wallpaper toggle, theme mode, render mode, accent selector, about block and the swipe-back gesture. */
 class SettingsPane(
     private val support: PaneSupport,
     drawable: Drawable?,
@@ -41,6 +42,8 @@ class SettingsPane(
         metrics.drawText(canvas, strings.settingsTitle, metrics.margin, titleBaseline, theme.headerPaint, metrics.width - metrics.margin * 2f)
 
         drawWallpaperRow(canvas)
+        drawThemeRow(canvas)
+        drawRenderRow(canvas)
 
         theme.tint(theme.monoPaint, theme.ink60)
         metrics.drawText(canvas, strings.settingsAccent, metrics.margin, metrics.settingsAccentBaseline, theme.monoPaint, metrics.width - metrics.margin * 2f)
@@ -94,6 +97,54 @@ class SettingsPane(
 
         theme.tint(theme.hairlinePaint, theme.ink12)
         canvas.drawRect(margin, metrics.settingsWallpaperTop + dp(64f), width - margin, metrics.settingsWallpaperTop + dp(64f) + 1f, theme.hairlinePaint)
+    }
+
+    private fun drawThemeRow(canvas: Canvas) {
+        val margin = metrics.margin
+        val width = metrics.width
+        val top = metrics.settingsThemeTop
+        theme.tint(theme.brandPaint, theme.ink)
+        metrics.drawText(canvas, strings.settingsTheme, margin, top - theme.brandFm.ascent, theme.brandPaint, width - margin * 2f)
+
+        val selected = Prefs.themeMode(support.context)
+        drawChoiceButton(canvas, metrics.settingsThemeSystemHit, strings.settingsThemeSystem, selected == 0)
+        drawChoiceButton(canvas, metrics.settingsThemeDarkHit, strings.settingsThemeDark, selected == 1)
+        drawChoiceButton(canvas, metrics.settingsThemeLightHit, strings.settingsThemeLight, selected == 2)
+    }
+
+    private fun drawRenderRow(canvas: Canvas) {
+        val margin = metrics.margin
+        val width = metrics.width
+        val top = metrics.settingsRenderTop
+        theme.tint(theme.brandPaint, theme.ink)
+        metrics.drawText(canvas, strings.settingsRendering, margin, top - theme.brandFm.ascent, theme.brandPaint, width - margin * 2f)
+
+        val selected = Prefs.renderMode(support.context)
+        drawChoiceButton(canvas, metrics.settingsRenderAutoHit, strings.settingsRenderingAuto, selected == 0)
+        drawChoiceButton(canvas, metrics.settingsRenderHardwareHit, strings.settingsRenderingHardware, selected == 1)
+        drawChoiceButton(canvas, metrics.settingsRenderSoftwareHit, strings.settingsRenderingSoftware, selected == 2)
+    }
+
+    private fun drawChoiceButton(canvas: Canvas, rect: RectF, label: String, active: Boolean) {
+        val dp = theme::dp
+        // Button background (same as paper or dark background depending on theme)
+        theme.tint(theme.paperPaint, theme.paper)
+        canvas.drawRect(rect, theme.paperPaint)
+
+        // Outline frame: accent if selected, ink/contrast if not selected
+        val frameColor = if (active) theme.accent else theme.ink
+        theme.accentPaint.color = frameColor
+        theme.accentPaint.style = android.graphics.Paint.Style.STROKE
+        theme.accentPaint.strokeWidth = dp(2f)
+        canvas.drawRect(rect, theme.accentPaint)
+        theme.accentPaint.style = android.graphics.Paint.Style.FILL
+
+        // Label text
+        theme.tint(theme.monoPaint, if (active) theme.accent else theme.ink)
+        val baseline = rect.top + rect.height() / 2f - (theme.monoFm.ascent + theme.monoFm.descent) / 2f
+        val textWidth = theme.monoPaint.measureText(label)
+        val textX = rect.left + (rect.width() - textWidth) / 2f
+        canvas.drawText(label, textX, baseline, theme.monoPaint)
     }
 
     private fun drawAccentRow(canvas: Canvas, top: Float, color: Int, label: String, active: Boolean) {
@@ -174,6 +225,7 @@ class SettingsPane(
         )
     }
 
+    @Suppress("SameReturnValue")
     fun onTouch(event: MotionEvent): Boolean {
         val width = metrics.width
         when (event.actionMasked) {
@@ -208,6 +260,30 @@ class SettingsPane(
                         val enabled = !theme.wallpaperOn
                         Prefs.setWallpaper(support.context, enabled)
                         host.setWallpaperMode(enabled)
+                    }
+                    metrics.settingsThemeSystemHit.contains(event.x, event.y) && Prefs.themeMode(support.context) != 0 -> {
+                        Prefs.setThemeMode(support.context, 0)
+                        host.setThemeMode(0)
+                    }
+                    metrics.settingsThemeDarkHit.contains(event.x, event.y) && Prefs.themeMode(support.context) != 1 -> {
+                        Prefs.setThemeMode(support.context, 1)
+                        host.setThemeMode(1)
+                    }
+                    metrics.settingsThemeLightHit.contains(event.x, event.y) && Prefs.themeMode(support.context) != 2 -> {
+                        Prefs.setThemeMode(support.context, 2)
+                        host.setThemeMode(2)
+                    }
+                    metrics.settingsRenderAutoHit.contains(event.x, event.y) && Prefs.renderMode(support.context) != 0 -> {
+                        Prefs.setRenderMode(support.context, 0)
+                        host.setRenderMode(0)
+                    }
+                    metrics.settingsRenderHardwareHit.contains(event.x, event.y) && Prefs.renderMode(support.context) != 1 -> {
+                        Prefs.setRenderMode(support.context, 1)
+                        host.setRenderMode(1)
+                    }
+                    metrics.settingsRenderSoftwareHit.contains(event.x, event.y) && Prefs.renderMode(support.context) != 2 -> {
+                        Prefs.setRenderMode(support.context, 2)
+                        host.setRenderMode(2)
                     }
                     metrics.settingsRedHit.contains(event.x, event.y) &&
                         Prefs.accent(support.context) != 0 -> {

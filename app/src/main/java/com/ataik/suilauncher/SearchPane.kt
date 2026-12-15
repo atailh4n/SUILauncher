@@ -124,6 +124,7 @@ class SearchPane(
         return results.getOrNull(index)
     }
 
+    @Suppress("SameReturnValue")
     fun onTouch(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {

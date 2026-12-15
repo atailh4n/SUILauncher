@@ -17,6 +17,8 @@ object Prefs {
     private const val FILE = "sui-launcher"
     private const val KEY_ACCENT = "accent"
     private const val KEY_WALLPAPER = "wallpaper"
+    private const val KEY_THEME_MODE = "theme_mode" // 0: System, 1: Dark, 2: Light
+    private const val KEY_RENDER_MODE = "render_mode" // 0: Auto, 1: Hardware, 2: Software
     private const val KEY_PINS = "pins"
     private const val KEY_FOLDER_ORDER = "folder_order"
     private const val FOLDER_PREFIX = "folder:"
@@ -43,6 +45,18 @@ object Prefs {
 
     fun setWallpaper(context: Context, value: Boolean) {
         prefs(context).edit().putBoolean(KEY_WALLPAPER, value).apply()
+    }
+
+    fun themeMode(context: Context): Int = prefs(context).getInt(KEY_THEME_MODE, 0)
+
+    fun setThemeMode(context: Context, value: Int) {
+        prefs(context).edit().putInt(KEY_THEME_MODE, value).apply()
+    }
+
+    fun renderMode(context: Context): Int = prefs(context).getInt(KEY_RENDER_MODE, 0)
+
+    fun setRenderMode(context: Context, value: Int) {
+        prefs(context).edit().putInt(KEY_RENDER_MODE, value).apply()
     }
 
     // ---- Pinned apps --------------------------------------------------------

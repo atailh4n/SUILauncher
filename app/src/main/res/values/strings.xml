@@ -15,6 +15,14 @@
     <string name="settings_wallpaper">Wallpaper</string>
     <string name="settings_wallpaper_system">System</string>
     <string name="settings_wallpaper_paper">Paper</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_rendering">Rendering</string>
+    <string name="settings_rendering_auto">Auto</string>
+    <string name="settings_rendering_hardware">Hardware</string>
+    <string name="settings_rendering_software">Software</string>
     <string name="search_hint">Search</string>
     <string name="search_empty">Type to filter</string>
     <string name="pin_hint">Hold an app in Apps to pin it</string>

@@ -1,3 +1,7 @@
+@file:Suppress("SameReturnValue", "SameReturnValue", "SameReturnValue", "SameReturnValue",
+    "SameReturnValue", "SameReturnValue", "SameReturnValue"
+)
+
 package com.ataik.suilauncher
 
 import android.animation.ValueAnimator
@@ -48,6 +52,7 @@ class DrawerSection(val letter: String, val count: Int, val top: Int)
  * The app drawer: alphabetical sections, folder rows, app rows, fling scrolling
  * and the alphabet scrubber on the right edge.
  */
+@Suppress("SameReturnValue")
 class DrawerPane(
     private val support: PaneSupport,
 ) {
@@ -504,6 +509,7 @@ class DrawerPane(
         return null
     }
 
+    @Suppress("SameReturnValue")
     fun onTouch(event: MotionEvent): Boolean {
         val tracker = velocityTracker ?: VelocityTracker.obtain().also { velocityTracker = it }
         val width = metrics.width

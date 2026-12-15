@@ -178,6 +178,7 @@ class FolderPane(
         return entries.getOrNull(index)
     }
 
+    @Suppress("SameReturnValue")
     fun onTouch(event: MotionEvent): Boolean {
         if (renaming) {
             if (event.actionMasked == MotionEvent.ACTION_UP) onRenameDone?.invoke()

@@ -8,7 +8,7 @@ import android.view.MotionEvent
  * on top of the drawer.
  */
 class GridPane(
-    private val support: PaneSupport,
+    support: PaneSupport,
 ) {
     private val theme = support.theme
     private val metrics = support.metrics
@@ -78,6 +78,7 @@ class GridPane(
         }
     }
 
+    @Suppress("SameReturnValue")
     fun onTouch(event: MotionEvent, sections: List<DrawerSection>, onJump: (String) -> Unit): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {

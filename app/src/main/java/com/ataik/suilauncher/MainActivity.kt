@@ -11,6 +11,7 @@ import android.os.PowerManager
 import android.os.Process
 import android.util.Log
 import android.view.Gravity
+import android.view.View
 import android.widget.FrameLayout
 import android.window.OnBackInvokedDispatcher
 
@@ -79,6 +80,12 @@ class MainActivity : Activity(), LauncherEnvironment {
         )
 
         setContentView(root)
+        val renderMode = Prefs.renderMode(this)
+        when (renderMode) {
+            1 -> launcherView.setLayerType(View.LAYER_TYPE_HARDWARE, null)
+            2 -> launcherView.setLayerType(View.LAYER_TYPE_SOFTWARE, null)
+            else -> launcherView.setLayerType(View.LAYER_TYPE_NONE, null)
+        }
         windowChrome.applyBarAppearance()
         windowChrome.applyImmersiveMode()
 
@@ -110,14 +117,6 @@ class MainActivity : Activity(), LauncherEnvironment {
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-    }
-
-    override fun onPause() {
-        super.onPause()
-    }
-
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -134,10 +133,6 @@ class MainActivity : Activity(), LauncherEnvironment {
         if (level >= TRIM_MEMORY_UI_HIDDEN) {
             launcherView.onTrimMemory()
         }
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
     }
 
     @Deprecated("Deprecated in Java")
@@ -180,8 +175,51 @@ class MainActivity : Activity(), LauncherEnvironment {
         }
     }
 
+    override fun applyOverrideConfiguration(overrideConfiguration: android.content.res.Configuration?) {
+        if (overrideConfiguration != null) {
+            val themeMode = Prefs.themeMode(this)
+            val nightMode = when (themeMode) {
+                1 -> android.content.res.Configuration.UI_MODE_NIGHT_YES
+                2 -> android.content.res.Configuration.UI_MODE_NIGHT_NO
+                else -> android.content.res.Configuration.UI_MODE_NIGHT_UNDEFINED
+            }
+            if (nightMode != android.content.res.Configuration.UI_MODE_NIGHT_UNDEFINED) {
+                overrideConfiguration.uiMode =
+                    (overrideConfiguration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv()) or nightMode
+            }
+        }
+        super.applyOverrideConfiguration(overrideConfiguration)
+    }
+
     override fun applyWallpaperBackground(enabled: Boolean) {
         windowChrome.applyWallpaperBackground(enabled)
+    }
+
+    fun setThemeMode(mode: Int) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val uiModeManager = getSystemService(android.app.UiModeManager::class.java)
+            if (uiModeManager != null) {
+                try {
+                    uiModeManager.setApplicationNightMode(
+                        when (mode) {
+                            1 -> android.app.UiModeManager.MODE_NIGHT_YES
+                            2 -> android.app.UiModeManager.MODE_NIGHT_NO
+                            else -> android.app.UiModeManager.MODE_NIGHT_AUTO
+                        },
+                    )
+                } catch (_: Exception) {
+                }
+            }
+        }
+        recreate()
+    }
+
+    fun setRenderMode(mode: Int) {
+        when (mode) {
+            1 -> launcherView.setLayerType(View.LAYER_TYPE_HARDWARE, null)
+            2 -> launcherView.setLayerType(View.LAYER_TYPE_SOFTWARE, null)
+            else -> launcherView.setLayerType(View.LAYER_TYPE_NONE, null)
+        }
     }
 
     // ---- Wiring -------------------------------------------------------------
