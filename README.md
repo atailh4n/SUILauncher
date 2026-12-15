@@ -44,7 +44,7 @@ A minimal Android launcher written in pure Kotlin. Paper, ink, nothing else.
 
 ## Lightweight by design
 
-- **Pure Android framework APIs** - no AndroidX, no Jetpack Compose, no RecyclerView. The core launcher has no third-party runtime dependencies; only the optional `ads` flavor adds the AdMob SDK.
+- **Pure Android framework APIs** - no AndroidX, no Jetpack Compose, no RecyclerView. The core launcher has no third-party runtime dependencies.
 - **One custom `View`**: `LauncherView` draws every screen (home, drawer, folders, search, jump grid, settings, action sheets) onto a single `Canvas`.
 - **Zero-allocation draw path**: `Paint`, `RectF`, `Matrix` and `FontMetrics` objects are created once and reused every frame.
 - Interior panes are plain Kotlin classes that own only their local scroll/drag state.
@@ -77,21 +77,21 @@ system/framework memory attributed to the process.
 Requirements: JDK 17 and an Android SDK with compileSdk 37.
 
 ```bash
-./gradlew :app:assembleNoadsDebug # or Release.
+./gradlew :app:assembleDebug # or Release.
 ```
 
 The APK is written to:
 
 ```
-app/build/outputs/apk/noads/debug/app-noads-debug.apk
+app/build/outputs/apk/debug/app-debug.apk
 ```
 
 Install and launch with:
 
 ```bash
-adb install app/build/outputs/apk/noads/debug/app-noads-debug.apk && # Install on the device
-adb shell monkey -p com.ataik.suilauncher.noads 1 && # Launch
-adb shell cmd package set-home-activity com.ataik.suilauncher.noads/.MainActivity # Make default launcher
+adb install app/build/outputs/apk/debug/app-debug.apk && # Install on the device
+adb shell monkey -p com.ataik.suilauncher 1 && # Launch
+adb shell cmd package set-home-activity com.ataik.suilauncher/.MainActivity # Make default launcher
 ```
 
 ## Architecture
@@ -114,7 +114,6 @@ That keeps the draw path predictable and makes every screen easy to find.
 | `WindowChrome`, `Insets.kt`                                                                     | Version-specific window styling and safe-area calculation.                                                              |
 | `SearchInputController`                                                                         | The invisible `EditText` shared by search and folder rename.                                                            |
 | `IconLoader`                                                                                    | On-demand, five-entry icon cache with a worker thread.                                                                  |
-| `Ads`                                                                                           | Flavor-specific banner; the `noads` twin is a no-op.                                                                    |
 
 ### Adding or changing a screen
 

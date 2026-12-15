@@ -35,7 +35,6 @@ class MainActivity : Activity(), LauncherEnvironment {
     private lateinit var launcherView: LauncherView
     private lateinit var searchInput: SearchInputController
     private lateinit var root: FrameLayout
-    private lateinit var ads: Ads
 
     private var leftToAnotherApp = false
 
@@ -80,7 +79,6 @@ class MainActivity : Activity(), LauncherEnvironment {
         )
 
         setContentView(root)
-        ads = Ads(this, root, launcherView)
         windowChrome.applyBarAppearance()
         windowChrome.applyImmersiveMode()
 
@@ -114,11 +112,9 @@ class MainActivity : Activity(), LauncherEnvironment {
 
     override fun onResume() {
         super.onResume()
-        ads.resume()
     }
 
     override fun onPause() {
-        ads.pause()
         super.onPause()
     }
 
@@ -141,7 +137,6 @@ class MainActivity : Activity(), LauncherEnvironment {
     }
 
     override fun onDestroy() {
-        ads.destroy()
         super.onDestroy()
     }
 

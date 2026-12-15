@@ -31,22 +31,6 @@ android {
         versionName = "1.0"
     }
 
-    flavorDimensions += "ads"
-    productFlavors {
-        create("ads") {
-            dimension = "ads"
-            applicationIdSuffix = ".ads"
-            versionNameSuffix = "-ads"
-            manifestPlaceholders["admobAppId"] = admobAppId
-            buildConfigField("String", "ADMOB_BANNER_UNIT_ID", "\"$admobBannerUnitId\"")
-        }
-        create("noads") {
-            dimension = "ads"
-            applicationIdSuffix = ".noads"
-            versionNameSuffix = "-noads"
-        }
-    }
-
     buildTypes {
         release {
             isMinifyEnabled = true
@@ -70,6 +54,4 @@ android {
 
 dependencies {
     testImplementation(libs.junit)
-    // The ads flavor brings in AdMob; the noads build never resolves this.
-    "adsImplementation"(libs.play.services.ads)
 }
