@@ -1,7 +1,14 @@
 # SUI Launcher
 
 <p align="center">
-  <img src="docs/icon.png" width="192" alt="SUI Launcher icon">
+    <img src="docs/icon.png" width="192" alt="SUI Launcher icon">
+</p>
+<p align="center">
+    <img src="https://img.shields.io/github/license/atailh4n/SUILauncher?style=flat-square" alt="GitHub License">
+    <img src="https://img.shields.io/github/last-commit/atailh4n/SUILauncher?display_timestamp=author&style=flat-square" alt="GitHub last commit">
+    <img src="https://img.shields.io/badge/Min%20SDK-26-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Min SDK">
+    <img src="https://img.shields.io/badge/Target%20SDK-37-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Target SDK">
+    <img src="https://img.shields.io/badge/Kotlin-2.2.10-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin">
 </p>
 
 A minimal Android launcher written in pure Kotlin. Paper, ink, nothing else.
