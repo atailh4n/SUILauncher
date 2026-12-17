@@ -43,6 +43,7 @@ class LauncherView(
     private val support = PaneSupport(this, theme, metrics, this, strings)
 
     private var mode = Mode.HOME
+    private var animationMode = Prefs.animationMode(context)
 
     // Flip progress values (0..1) for the two horizontal transitions.
     private var slide = 0f
@@ -455,6 +456,15 @@ class LauncherView(
         invalidate()
     }
 
+    override fun setAnimationMode(mode: Int) {
+        animationMode = mode
+        invalidate()
+    }
+
+    override fun openNotificationCenter() {
+        environment.openNotificationCenter()
+    }
+
     // ---- Animators ----------------------------------------------------------
 
     private fun animateSlide(target: Float, endMode: Mode) {
@@ -580,12 +590,12 @@ class LauncherView(
     override fun onDraw(canvas: Canvas) {
         when (mode) {
             Mode.HOME -> {
-                if (entering) drawFlip(canvas, Mode.HOME, Mode.HOME, slide)
-                else if (settingsSlide > 0f) drawFlip(canvas, Mode.HOME, Mode.SETTINGS, settingsSlide)
-                else drawFlip(canvas, Mode.HOME, Mode.DRAWER, slide)
+                if (entering) drawTransition(canvas, Mode.HOME, Mode.HOME, slide)
+                else if (settingsSlide > 0f) drawTransition(canvas, Mode.HOME, Mode.SETTINGS, settingsSlide)
+                else drawTransition(canvas, Mode.HOME, Mode.DRAWER, slide)
             }
-            Mode.DRAWER -> drawFlip(canvas, Mode.HOME, Mode.DRAWER, slide)
-            Mode.SETTINGS -> drawFlip(canvas, Mode.HOME, Mode.SETTINGS, settingsSlide)
+            Mode.DRAWER -> drawTransition(canvas, Mode.HOME, Mode.DRAWER, slide)
+            Mode.SETTINGS -> drawTransition(canvas, Mode.HOME, Mode.SETTINGS, settingsSlide)
             Mode.GRID -> grid.draw(canvas, drawer.sections)
             Mode.SEARCH -> drawPane(canvas, Mode.SEARCH)
             Mode.FOLDER -> drawFolderPane(canvas)
@@ -606,6 +616,27 @@ class LauncherView(
         canvas.translate(offset, 0f)
         folder.draw(canvas)
         canvas.restore()
+    }
+
+    /**
+     * Dispatches the horizontal transition to the animation style chosen in
+     * settings: the windmill flip (default), no animation, or a cross-fade.
+     */
+    private fun drawTransition(canvas: Canvas, from: Mode, to: Mode, progress: Float) {
+        when (animationMode) {
+            1 -> if (progress >= 0.5f) drawPane(canvas, to) else drawPane(canvas, from)
+            2 -> {
+                if (progress <= 0.001f) {
+                    drawPane(canvas, from)
+                } else if (progress >= 0.999f) {
+                    drawPane(canvas, to)
+                } else {
+                    drawPane(canvas, from)
+                    drawPane(canvas, to, progress)
+                }
+            }
+            else -> drawFlip(canvas, from, to, progress)
+        }
     }
 
     /**
@@ -659,9 +690,9 @@ class LauncherView(
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), theme.scrimPaint)
     }
 
-    private fun drawPane(canvas: Canvas, pane: Mode) {
+    private fun drawPane(canvas: Canvas, pane: Mode, alpha: Float = 1f) {
         canvas.save()
-        theme.contentAlpha = 1f
+        theme.contentAlpha = alpha
         when (pane) {
             Mode.HOME -> home.draw(canvas)
             Mode.DRAWER -> drawer.draw(canvas)

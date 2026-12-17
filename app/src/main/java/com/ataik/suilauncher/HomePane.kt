@@ -1,6 +1,7 @@
 package com.ataik.suilauncher
 
 import android.graphics.Canvas
+import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.VelocityTracker
 import kotlin.math.abs
@@ -13,6 +14,13 @@ import kotlin.math.abs
 class HomePane(
     private val support: PaneSupport,
 ) {
+    private companion object {
+        /** How long the finger must rest before a downward swipe opens the shade. */
+        const val NOTIFICATION_HOLD_MS = 300L
+        /** Travel, after the hold, that commits the notification gesture. */
+        const val NOTIFICATION_SWIPE_DP = 56f
+    }
+
     private val theme = support.theme
     private val metrics = support.metrics
     private val host = support.host
@@ -31,8 +39,12 @@ class HomePane(
 
     private var downX = 0f
     private var downY = 0f
+    private var downTime = 0L
     private var dragging = false
+    private var axisX = true
     private var swipeDir = 0
+    private var notificationShown = false
+    private var shadeArmed = false
     private var downOnApps = false
     private var downOnSearch = false
 
@@ -149,12 +161,17 @@ class HomePane(
     @Suppress("SameReturnValue")
     fun onTouch(event: MotionEvent): Boolean {
         val width = metrics.width
+        val height = metrics.height
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 downX = event.x
                 downY = event.y
+                downTime = SystemClock.uptimeMillis()
                 dragging = false
+                axisX = true
                 swipeDir = 0
+                notificationShown = false
+                shadeArmed = false
                 downOnApps = metrics.homeAppsHit.contains(event.x, event.y)
                 downOnSearch = metrics.homeSearchHit.contains(event.x, event.y)
                 velocityTracker.clear()
@@ -162,22 +179,58 @@ class HomePane(
             }
             MotionEvent.ACTION_MOVE -> {
                 velocityTracker.addMovement(event)
-                if (!dragging) {
-                    val dx = event.x - downX
-                    val dy = event.y - downY
+                val dx = event.x - downX
+                val dy = event.y - downY
+                val held = SystemClock.uptimeMillis() - downTime >= NOTIFICATION_HOLD_MS
+
+                // Hold, then pull down: open the notification shade.
+                if (!notificationShown && !dragging && held &&
+                    dy > theme.dp(NOTIFICATION_SWIPE_DP) && abs(dy) > abs(dx)
+                ) {
+                    notificationShown = true
+                    swipeDir = 0
+                    slide = 0f
+                    settingsSlide = 0f
+                    host.dragDrawer(0f)
+                    host.dragSettings(0f)
+                    support.hapticTap()
+                    host.openNotificationCenter()
+                    host.invalidate()
+                }
+
+                if (!notificationShown && !dragging) {
                     if (abs(dx) > support.touchSlop && abs(dx) > abs(dy) * 1.2f) {
                         dragging = true
+                        axisX = true
                         swipeDir = if (dx < 0f) -1 else 1
+                    } else if (abs(dy) > support.touchSlop && abs(dy) > abs(dx) * 1.2f) {
+                        // A held downward pull belongs to the shade, not settings.
+                        if (held && dy > 0f) {
+                            shadeArmed = true
+                        } else {
+                            dragging = true
+                            axisX = false
+                            swipeDir = if (dy < 0f) -1 else 1
+                        }
                     }
                 }
-                if (dragging) {
-                    val dx = event.x - downX
-                    if (swipeDir < 0) {
-                        slide = (-dx / width).coerceIn(0f, 1f)
-                        host.dragDrawer(slide)
+                if (!notificationShown && dragging) {
+                    if (axisX) {
+                        if (swipeDir < 0) {
+                            slide = (-dx / width).coerceIn(0f, 1f)
+                            host.dragDrawer(slide)
+                        } else {
+                            settingsSlide = (dx / width).coerceIn(0f, 1f)
+                            host.dragSettings(settingsSlide)
+                        }
                     } else {
-                        settingsSlide = (dx / width).coerceIn(0f, 1f)
-                        host.dragSettings(settingsSlide)
+                        if (swipeDir < 0) {
+                            slide = (-dy / height).coerceIn(0f, 1f)
+                            host.dragDrawer(slide)
+                        } else {
+                            settingsSlide = (dy / height).coerceIn(0f, 1f)
+                            host.dragSettings(settingsSlide)
+                        }
                     }
                     host.invalidate()
                 }
@@ -186,29 +239,35 @@ class HomePane(
                 velocityTracker.addMovement(event)
                 if (dragging) {
                     velocityTracker.computeCurrentVelocity(1000)
-                    val velocityX = velocityTracker.xVelocity
-                    if (swipeDir < 0) host.settleDrawer(velocityX) else host.settleSettings(velocityX)
-                } else if (downOnApps && metrics.homeAppsHit.contains(event.x, event.y)) {
-                    host.openDrawer()
-                } else if (downOnSearch && metrics.homeSearchHit.contains(event.x, event.y)) {
-                    host.openSearch(Mode.HOME)
-                } else {
-                    val index = pinIndexAt(event.y)
-                    if (index >= 0 && event.x <= width - metrics.margin) {
-                        support.hapticTap()
-                        host.launchApp(pinned[index])
+                    val velocity = if (axisX) velocityTracker.xVelocity else velocityTracker.yVelocity
+                    if (swipeDir < 0) host.settleDrawer(velocity) else host.settleSettings(velocity)
+                } else if (!notificationShown && !shadeArmed) {
+                    if (downOnApps && metrics.homeAppsHit.contains(event.x, event.y)) {
+                        host.openDrawer()
+                    } else if (downOnSearch && metrics.homeSearchHit.contains(event.x, event.y)) {
+                        host.openSearch(Mode.HOME)
+                    } else {
+                        val index = pinIndexAt(event.y)
+                        if (index >= 0 && event.x <= width - metrics.margin) {
+                            support.hapticTap()
+                            host.launchApp(pinned[index])
+                        }
                     }
                 }
                 dragging = false
+                axisX = true
                 swipeDir = 0
+                notificationShown = false
+                shadeArmed = false
                 downOnApps = false
                 downOnSearch = false
             }
             MotionEvent.ACTION_CANCEL -> {
                 dragging = false
+                axisX = true
                 swipeDir = 0
-                downOnApps = false
-                downOnSearch = false
+                notificationShown = false
+                shadeArmed = false
                 slide = 0f
                 settingsSlide = 0f
                 velocityTracker.clear()

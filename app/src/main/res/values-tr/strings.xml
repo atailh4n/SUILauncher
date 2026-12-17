@@ -23,6 +23,10 @@
     <string name="settings_rendering_auto">Otomatik</string>
     <string name="settings_rendering_hardware">Donanım</string>
     <string name="settings_rendering_software">Yazılım</string>
+    <string name="settings_animation">Animasyon</string>
+    <string name="settings_animation_windmill">Varsayılan (Yel değirmeni)</string>
+    <string name="settings_animation_none">Yok</string>
+    <string name="settings_animation_fade">Karışımlı solma</string>
     <string name="search_hint">Ara</string>
     <string name="search_empty">Yaz ve filtrele</string>
     <string name="pin_hint">Sabitlemek için Uygulamalar\'da basılı tut</string>

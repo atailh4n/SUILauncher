@@ -19,6 +19,7 @@ object Prefs {
     private const val KEY_WALLPAPER = "wallpaper"
     private const val KEY_THEME_MODE = "theme_mode" // 0: System, 1: Dark, 2: Light
     private const val KEY_RENDER_MODE = "render_mode" // 0: Auto, 1: Hardware, 2: Software
+    private const val KEY_ANIMATION_MODE = "animation_mode" // 0: Windmill, 1: None, 2: Blending fade
     private const val KEY_PINS = "pins"
     private const val KEY_FOLDER_ORDER = "folder_order"
     private const val FOLDER_PREFIX = "folder:"
@@ -57,6 +58,12 @@ object Prefs {
 
     fun setRenderMode(context: Context, value: Int) {
         prefs(context).edit().putInt(KEY_RENDER_MODE, value).apply()
+    }
+
+    fun animationMode(context: Context): Int = prefs(context).getInt(KEY_ANIMATION_MODE, 0)
+
+    fun setAnimationMode(context: Context, value: Int) {
+        prefs(context).edit().putInt(KEY_ANIMATION_MODE, value).apply()
     }
 
     // ---- Pinned apps --------------------------------------------------------

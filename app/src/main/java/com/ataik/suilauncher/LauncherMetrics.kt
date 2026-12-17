@@ -63,8 +63,10 @@ class LauncherMetrics(private val theme: UiTheme) {
     // Settings.
     var settingsAccentBaseline = 0f
     var settingsWallpaperTop = 0f
-    var settingsThemeTop = 0f
-    var settingsRenderTop = 0f
+    var settingsThemeLabelBaseline = 0f
+    var settingsRenderLabelBaseline = 0f
+    var settingsAnimationLabelBaseline = 0f
+    var settingsAnimationTop = 0f
     var settingsRedTop = 0f
     var settingsOrangeTop = 0f
     var settingsAboutTop = 0f
@@ -75,8 +77,13 @@ class LauncherMetrics(private val theme: UiTheme) {
     val settingsRenderAutoHit = RectF()
     val settingsRenderHardwareHit = RectF()
     val settingsRenderSoftwareHit = RectF()
+    val settingsAnimationHit = RectF()
     val settingsRedHit = RectF()
     val settingsOrangeHit = RectF()
+
+    // Animation picker modal.
+    val animationPanel = RectF()
+    val animationOptionHits = Array(3) { RectF() }
 
     // Folder.
     var folderListTop = 0f
@@ -184,22 +191,57 @@ class LauncherMetrics(private val theme: UiTheme) {
             settingsWallpaperTop + theme.dp(64f),
         )
 
-        settingsThemeTop = settingsWallpaperTop + theme.dp(64f) + theme.dp(16f)
-        val themeButtonsTop = settingsThemeTop + theme.dp(24f)
+        // Theme / rendering / animation selectors: a label, then a button row.
         val buttonWidth = (width - margin * 2f - theme.dp(16f)) / 3f
-        settingsThemeSystemHit.set(margin, themeButtonsTop, margin + buttonWidth, themeButtonsTop + theme.dp(40f))
-        settingsThemeDarkHit.set(margin + buttonWidth + theme.dp(8f), themeButtonsTop, margin + buttonWidth * 2f + theme.dp(8f), themeButtonsTop + theme.dp(40f))
-        settingsThemeLightHit.set(margin + buttonWidth * 2f + theme.dp(16f), themeButtonsTop, width - margin, themeButtonsTop + theme.dp(40f))
+        val buttonHeight = theme.dp(38f)
 
-        settingsRenderTop = themeButtonsTop + theme.dp(40f) + theme.dp(20f)
-        val renderButtonsTop = settingsRenderTop + theme.dp(24f)
-        settingsRenderAutoHit.set(margin, renderButtonsTop, margin + buttonWidth, renderButtonsTop + theme.dp(40f))
-        settingsRenderHardwareHit.set(margin + buttonWidth + theme.dp(8f), renderButtonsTop, margin + buttonWidth * 2f + theme.dp(8f), renderButtonsTop + theme.dp(40f))
-        settingsRenderSoftwareHit.set(margin + buttonWidth * 2f + theme.dp(16f), renderButtonsTop, width - margin, renderButtonsTop + theme.dp(40f))
+        settingsThemeLabelBaseline =
+            settingsWallpaperTop + theme.dp(64f) + theme.dp(12f) - theme.brandFm.ascent
+        val themeTop = settingsThemeLabelBaseline + theme.brandFm.descent + theme.dp(10f)
+        settingsThemeSystemHit.set(margin, themeTop, margin + buttonWidth, themeTop + buttonHeight)
+        settingsThemeDarkHit.set(
+            margin + buttonWidth + theme.dp(8f),
+            themeTop,
+            margin + buttonWidth * 2f + theme.dp(8f),
+            themeTop + buttonHeight,
+        )
+        settingsThemeLightHit.set(
+            margin + buttonWidth * 2f + theme.dp(16f),
+            themeTop,
+            width - margin,
+            themeTop + buttonHeight,
+        )
+
+        settingsRenderLabelBaseline = themeTop + buttonHeight + theme.dp(12f) - theme.brandFm.ascent
+        val renderTop = settingsRenderLabelBaseline + theme.brandFm.descent + theme.dp(10f)
+        settingsRenderAutoHit.set(margin, renderTop, margin + buttonWidth, renderTop + buttonHeight)
+        settingsRenderHardwareHit.set(
+            margin + buttonWidth + theme.dp(8f),
+            renderTop,
+            margin + buttonWidth * 2f + theme.dp(8f),
+            renderTop + buttonHeight,
+        )
+        settingsRenderSoftwareHit.set(
+            margin + buttonWidth * 2f + theme.dp(16f),
+            renderTop,
+            width - margin,
+            renderTop + buttonHeight,
+        )
+
+        settingsAnimationLabelBaseline =
+            renderTop + buttonHeight + theme.dp(12f) - theme.brandFm.ascent
+        settingsAnimationTop =
+            settingsAnimationLabelBaseline + theme.brandFm.descent + theme.dp(10f)
+        settingsAnimationHit.set(
+            margin,
+            settingsAnimationTop,
+            width - margin,
+            settingsAnimationTop + theme.dp(42f),
+        )
 
         settingsAccentBaseline =
-            renderButtonsTop + theme.dp(40f) + theme.dp(24f) - theme.monoFm.ascent
-        settingsRedTop = settingsAccentBaseline + theme.monoFm.descent + theme.dp(10f)
+            settingsAnimationTop + theme.dp(42f) + theme.dp(26f) - theme.monoFm.ascent
+        settingsRedTop = settingsAccentBaseline + theme.monoFm.descent + theme.dp(8f)
         settingsOrangeTop = settingsRedTop + theme.dp(56f)
         settingsRedHit.set(
             margin - theme.dp(12f),
@@ -213,7 +255,22 @@ class LauncherMetrics(private val theme: UiTheme) {
             width - margin + theme.dp(12f),
             settingsOrangeTop + theme.dp(56f),
         )
-        settingsAboutTop = settingsOrangeTop + theme.dp(56f) + theme.dp(30f)
+        settingsAboutTop = settingsOrangeTop + theme.dp(56f) + theme.dp(24f)
+
+        // Animation choice modal, vertically centered over the canvas.
+        val headerHeight = theme.dp(64f)
+        val rowHeight = theme.dp(52f)
+        val panelHeight = headerHeight + rowHeight * 3 + theme.dp(8f)
+        val panelTop = (height - panelHeight) / 2f
+        animationPanel.set(margin, panelTop, width - margin, panelTop + panelHeight)
+        for (index in 0 until 3) {
+            animationOptionHits[index].set(
+                margin,
+                panelTop + headerHeight + index * rowHeight,
+                width - margin,
+                panelTop + headerHeight + (index + 1) * rowHeight,
+            )
+        }
     }
 
     fun maxListScroll(contentHeight: Int): Int =

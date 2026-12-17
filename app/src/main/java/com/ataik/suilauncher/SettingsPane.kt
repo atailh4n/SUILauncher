@@ -24,9 +24,11 @@ class SettingsPane(
     private var dragging = false
     private var downX = 0f
     private var downY = 0f
+    private var animationPickerOpen = false
 
     fun syncSlide(value: Float) {
         slide = value
+        if (value < 0.999f) animationPickerOpen = false
     }
 
     fun draw(canvas: Canvas) {
@@ -44,6 +46,7 @@ class SettingsPane(
         drawWallpaperRow(canvas)
         drawThemeRow(canvas)
         drawRenderRow(canvas)
+        drawAnimationRow(canvas)
 
         theme.tint(theme.monoPaint, theme.ink60)
         metrics.drawText(canvas, strings.settingsAccent, metrics.margin, metrics.settingsAccentBaseline, theme.monoPaint, metrics.width - metrics.margin * 2f)
@@ -65,6 +68,8 @@ class SettingsPane(
         )
 
         drawAbout(canvas)
+
+        if (animationPickerOpen) drawAnimationPicker(canvas)
     }
 
     private fun drawWallpaperRow(canvas: Canvas) {
@@ -102,9 +107,8 @@ class SettingsPane(
     private fun drawThemeRow(canvas: Canvas) {
         val margin = metrics.margin
         val width = metrics.width
-        val top = metrics.settingsThemeTop
         theme.tint(theme.brandPaint, theme.ink)
-        metrics.drawText(canvas, strings.settingsTheme, margin, top - theme.brandFm.ascent, theme.brandPaint, width - margin * 2f)
+        metrics.drawText(canvas, strings.settingsTheme, margin, metrics.settingsThemeLabelBaseline, theme.brandPaint, width - margin * 2f)
 
         val selected = Prefs.themeMode(support.context)
         drawChoiceButton(canvas, metrics.settingsThemeSystemHit, strings.settingsThemeSystem, selected == 0)
@@ -115,9 +119,8 @@ class SettingsPane(
     private fun drawRenderRow(canvas: Canvas) {
         val margin = metrics.margin
         val width = metrics.width
-        val top = metrics.settingsRenderTop
         theme.tint(theme.brandPaint, theme.ink)
-        metrics.drawText(canvas, strings.settingsRendering, margin, top - theme.brandFm.ascent, theme.brandPaint, width - margin * 2f)
+        metrics.drawText(canvas, strings.settingsRendering, margin, metrics.settingsRenderLabelBaseline, theme.brandPaint, width - margin * 2f)
 
         val selected = Prefs.renderMode(support.context)
         drawChoiceButton(canvas, metrics.settingsRenderAutoHit, strings.settingsRenderingAuto, selected == 0)
@@ -125,26 +128,100 @@ class SettingsPane(
         drawChoiceButton(canvas, metrics.settingsRenderSoftwareHit, strings.settingsRenderingSoftware, selected == 2)
     }
 
+    private fun drawAnimationRow(canvas: Canvas) {
+        val dp = theme::dp
+        val margin = metrics.margin
+        theme.tint(theme.brandPaint, theme.ink)
+        metrics.drawText(canvas, strings.settingsAnimation, margin, metrics.settingsAnimationLabelBaseline, theme.brandPaint, metrics.width - margin * 2f)
+
+        val rect = metrics.settingsAnimationHit
+        drawButtonFrame(canvas, rect, active = false)
+        theme.tint(theme.monoPaint, theme.ink)
+        val label = animationLabel(Prefs.animationMode(support.context))
+        theme.fit(theme.monoPaint, label, rect.width() - dp(16f))
+        val baseline = rect.top + rect.height() / 2f - (theme.monoFm.ascent + theme.monoFm.descent) / 2f
+        val textX = rect.left + (rect.width() - theme.monoPaint.measureText(label)) / 2f
+        canvas.drawText(label, textX, baseline, theme.monoPaint)
+    }
+
+    private fun animationLabel(mode: Int): String = when (mode) {
+        1 -> strings.settingsAnimationNone
+        2 -> strings.settingsAnimationFade
+        else -> strings.settingsAnimationWindmill
+    }
+
     private fun drawChoiceButton(canvas: Canvas, rect: RectF, label: String, active: Boolean) {
         val dp = theme::dp
-        // Button background (same as paper or dark background depending on theme)
+        drawButtonFrame(canvas, rect, active)
+
+        theme.tint(theme.monoPaint, if (active) theme.accent else theme.ink)
+        theme.fit(theme.monoPaint, label, rect.width() - dp(8f))
+        val baseline = rect.top + rect.height() / 2f - (theme.monoFm.ascent + theme.monoFm.descent) / 2f
+        val textX = rect.left + (rect.width() - theme.monoPaint.measureText(label)) / 2f
+        canvas.drawText(label, textX, baseline, theme.monoPaint)
+    }
+
+    /**
+     * Button background follows the paper, the frame is ink when idle and the
+     * accent when selected - so it reads as contrast in both themes.
+     */
+    private fun drawButtonFrame(canvas: Canvas, rect: RectF, active: Boolean) {
+        val dp = theme::dp
         theme.tint(theme.paperPaint, theme.paper)
         canvas.drawRect(rect, theme.paperPaint)
 
-        // Outline frame: accent if selected, ink/contrast if not selected
-        val frameColor = if (active) theme.accent else theme.ink
-        theme.accentPaint.color = frameColor
         theme.accentPaint.style = android.graphics.Paint.Style.STROKE
         theme.accentPaint.strokeWidth = dp(2f)
+        theme.tint(theme.accentPaint, if (active) theme.accent else theme.ink)
         canvas.drawRect(rect, theme.accentPaint)
         theme.accentPaint.style = android.graphics.Paint.Style.FILL
+    }
 
-        // Label text
-        theme.tint(theme.monoPaint, if (active) theme.accent else theme.ink)
-        val baseline = rect.top + rect.height() / 2f - (theme.monoFm.ascent + theme.monoFm.descent) / 2f
-        val textWidth = theme.monoPaint.measureText(label)
-        val textX = rect.left + (rect.width() - textWidth) / 2f
-        canvas.drawText(label, textX, baseline, theme.monoPaint)
+    private fun drawAnimationPicker(canvas: Canvas) {
+        val dp = theme::dp
+        val pad = dp(16f)
+        val margin = metrics.margin
+
+        theme.scrimPaint.color = android.graphics.Color.BLACK
+        theme.scrimPaint.alpha = (255 * 0.42f).toInt()
+        canvas.drawRect(0f, 0f, metrics.width.toFloat(), metrics.height.toFloat(), theme.scrimPaint)
+
+        val panel = metrics.animationPanel
+        theme.tint(theme.paperPaint, theme.paper)
+        canvas.drawRect(panel, theme.paperPaint)
+        theme.tint(theme.accentPaint, theme.accent)
+        canvas.drawRect(panel.left + margin, panel.top, panel.right - margin, panel.top + dp(2f), theme.accentPaint)
+
+        theme.tint(theme.monoPaint, theme.ink60)
+        metrics.drawText(
+            canvas,
+            strings.settingsAnimation,
+            panel.left + pad,
+            panel.top + dp(36f),
+            theme.monoPaint,
+            panel.width() - pad * 2f,
+        )
+
+        val selected = Prefs.animationMode(support.context)
+        for (index in 0 until 3) {
+            val rect = metrics.animationOptionHits[index]
+            theme.tint(theme.hairlinePaint, theme.ink12)
+            canvas.drawRect(rect.left + pad, rect.bottom - 1f, rect.right - pad, rect.bottom, theme.hairlinePaint)
+
+            theme.tint(theme.labelPaint, if (index == selected) theme.accent else theme.ink)
+            val baseline = rect.top + rect.height() / 2f - (theme.labelFm.ascent + theme.labelFm.descent) / 2f
+            metrics.drawText(canvas, animationLabel(index), rect.left + pad, baseline, theme.labelPaint, rect.width() - pad * 2f)
+            if (index == selected) {
+                theme.tint(theme.accentPaint, theme.accent)
+                canvas.drawRect(
+                    rect.right - pad - dp(10f),
+                    rect.centerY() - dp(5f),
+                    rect.right - pad,
+                    rect.centerY() + dp(5f),
+                    theme.accentPaint,
+                )
+            }
+        }
     }
 
     private fun drawAccentRow(canvas: Canvas, top: Float, color: Int, label: String, active: Boolean) {
@@ -227,6 +304,7 @@ class SettingsPane(
 
     @Suppress("SameReturnValue")
     fun onTouch(event: MotionEvent): Boolean {
+        if (animationPickerOpen) return onAnimationPickerTouch(event)
         val width = metrics.width
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
@@ -285,6 +363,10 @@ class SettingsPane(
                         Prefs.setRenderMode(support.context, 2)
                         host.setRenderMode(2)
                     }
+                    metrics.settingsAnimationHit.contains(event.x, event.y) -> {
+                        animationPickerOpen = true
+                        host.invalidate()
+                    }
                     metrics.settingsRedHit.contains(event.x, event.y) &&
                         Prefs.accent(support.context) != 0 -> {
                         Prefs.setAccent(support.context, 0)
@@ -302,6 +384,31 @@ class SettingsPane(
                     dragging = false
                     host.openSettings()
                 }
+            }
+        }
+        return true
+    }
+
+    /** The animation chooser is modal: every event stays inside it. */
+    private fun onAnimationPickerTouch(event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_UP -> {
+                var chosen = -1
+                for (index in 0 until 3) {
+                    if (metrics.animationOptionHits[index].contains(event.x, event.y)) chosen = index
+                }
+                if (chosen >= 0) {
+                    Prefs.setAnimationMode(support.context, chosen)
+                    host.setAnimationMode(chosen)
+                    animationPickerOpen = false
+                } else if (!metrics.animationPanel.contains(event.x, event.y)) {
+                    animationPickerOpen = false
+                }
+                host.invalidate()
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                animationPickerOpen = false
+                host.invalidate()
             }
         }
         return true

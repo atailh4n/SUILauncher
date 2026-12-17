@@ -23,6 +23,10 @@
     <string name="settings_rendering_auto">Auto</string>
     <string name="settings_rendering_hardware">Hardware</string>
     <string name="settings_rendering_software">Software</string>
+    <string name="settings_animation">Animation</string>
+    <string name="settings_animation_windmill">Default (Windmill)</string>
+    <string name="settings_animation_none">None</string>
+    <string name="settings_animation_fade">Blending Fade</string>
     <string name="search_hint">Search</string>
     <string name="search_empty">Type to filter</string>
     <string name="pin_hint">Hold an app in Apps to pin it</string>

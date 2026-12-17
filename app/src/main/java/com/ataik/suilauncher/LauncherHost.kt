@@ -14,6 +14,7 @@ interface LauncherEnvironment {
     fun showAppInfo(entry: AppEntry): Boolean
     fun uninstall(entry: AppEntry)
     fun applyWallpaperBackground(enabled: Boolean)
+    fun openNotificationCenter()
 }
 
 /**
@@ -40,6 +41,8 @@ interface LauncherHost {
     fun setAccentMode(mode: Int)
     fun setThemeMode(mode: Int)
     fun setRenderMode(mode: Int)
+    fun setAnimationMode(mode: Int)
+    fun openNotificationCenter()
     fun settleDrawer(velocityX: Float = 0f)
     fun settleSettings(velocityX: Float = 0f)
 }

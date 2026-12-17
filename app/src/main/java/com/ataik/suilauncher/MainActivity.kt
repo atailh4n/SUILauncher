@@ -195,6 +195,27 @@ class MainActivity : Activity(), LauncherEnvironment {
         windowChrome.applyWallpaperBackground(enabled)
     }
 
+    override fun openNotificationCenter() {
+        // Preferred: the public quick-settings intent understood by most ROMs.
+        try {
+            startActivity(Intent("android.intent.action.QUICK_SETTINGS"))
+            return
+        } catch (_: Exception) {
+            // Fall through to the hidden status-bar API.
+        }
+        // Fallback: expand the shade through the status bar service. This is a
+        // hidden API, so it is blocked on some platforms; the gesture is then a
+        // no-op instead of a crash.
+        try {
+            val statusBar = getSystemService("statusbar")
+            Class.forName("android.app.StatusBarManager")
+                .getMethod("expandNotificationsPanel")
+                .invoke(statusBar)
+        } catch (_: Exception) {
+            // Not permitted on this device.
+        }
+    }
+
     fun setThemeMode(mode: Int) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val uiModeManager = getSystemService(android.app.UiModeManager::class.java)
